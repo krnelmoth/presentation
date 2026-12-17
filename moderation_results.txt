@@ -1,0 +1,8 @@
+b_level_c       0.205419408163
+b_resil_c       0.016236041444
+b_inter       0.009381067186
+var_level_c       0.004275207534
+var_inter       0.000027752450
+cov_level_inter       0.000034308559
+N                 2834
+clusters                  215

@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>城市数据查询 | 数据查询 · 地图 · 对比分析 · 报告</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">AI</div>
+        <div>
+          <div class="brand-title">城市创新数据</div>
+          <div class="brand-subtitle">人工智能 × 城市创新产出</div>
+        </div>
+      </div>
+      <nav class="nav" aria-label="主导航">
+        <a class="nav-item active" href="#/table" data-view="table">
+          <span class="nav-index">01</span>
+          <span>数据查询</span>
+        </a>
+        <a class="nav-item" href="#/map" data-view="map">
+          <span class="nav-index">02</span>
+          <span>中国地图</span>
+        </a>
+        <a class="nav-item" href="#/ranking" data-view="ranking">
+          <span class="nav-index">03</span>
+          <span>对比分析</span>
+        </a>
+        <a class="nav-item" href="#/report" data-view="report">
+          <span class="nav-index">04</span>
+          <span>报告图表</span>
+        </a>
+      </nav>
+      <div class="sidebar-footer">
+        <div>表格数据：mydata.xlsx</div>
+        <div>地图与趋势：人工智能水平.dta 等</div>
+        <div>报告文件：期末报告.docx</div>
+      </div>
+    </aside>
+
+    <main class="content">
+      <!-- 数据查询 -->
+      <section id="view-table" class="view active">
+        <header class="hero">
+          <div class="hero-kicker">数据可视化 · 城市创新</div>
+          <h1>城市数据查询</h1>
+          <p class="hero-subtitle">人工智能发展水平与城市创新产出 · 2004—2023 年</p>
+          <div class="hero-meta" id="heroMeta"></div>
+        </header>
+
+        <section class="panel query-panel" aria-labelledby="queryTitle">
+          <div class="panel-heading">
+            <h2 id="queryTitle">按年份、省份和城市查询</h2>
+            <span class="hint">缺失值显示为 <code>null</code></span>
+          </div>
+          <form id="queryForm" class="query-form">
+            <div class="field">
+              <label for="yearSelect">年份</label>
+              <select id="yearSelect" name="year"></select>
+            </div>
+            <div class="field">
+              <label for="provinceSelect">省份</label>
+              <select id="provinceSelect" name="province"></select>
+            </div>
+            <div class="field">
+              <label for="citySelect">城市</label>
+              <select id="citySelect" name="city"></select>
+            </div>
+            <div class="actions">
+              <button type="submit" class="primary-btn">查询</button>
+              <button type="button" id="resetBtn" class="ghost-btn">重置</button>
+            </div>
+          </form>
+          <p id="status" class="status" role="status" aria-live="polite"></p>
+        </section>
+
+        <section class="summary-grid" id="summary" aria-label="关键变量"></section>
+
+        <section class="panel table-panel" aria-labelledby="tableTitle">
+          <div class="panel-heading">
+            <h2 id="tableTitle">变量明细</h2>
+            <span class="hint" id="rowInfo"></span>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>类别</th>
+                  <th>变量名</th>
+                  <th>中文含义</th>
+                  <th>说明</th>
+                  <th class="value-col">取值</th>
+                </tr>
+              </thead>
+              <tbody id="dataBody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <details class="panel json-panel">
+          <summary>查看原始数据（JSON）</summary>
+          <pre id="jsonView"></pre>
+        </details>
+      </section>
+
+      <!-- 中国地图 -->
+      <section id="view-map" class="view">
+        <header class="page-header">
+          <div>
+            <div class="page-kicker">空间分布</div>
+            <h1>中国城市 AI 企业存量地图</h1>
+            <p>选择年份查看各城市 AI 企业存量；颜色越深表示存量越高，浅灰色表示无数据。滚轮缩放，拖拽平移。</p>
+          </div>
+        </header>
+
+        <section class="panel map-controls">
+          <div class="field">
+            <label for="mapYearSelect">年份</label>
+            <select id="mapYearSelect"></select>
+          </div>
+          <button type="button" id="mapResetBtn" class="ghost-btn">重置视图</button>
+          <p id="mapStatus" class="status"></p>
+        </section>
+
+        <div class="map-layout">
+          <section class="panel map-panel" aria-label="中国城市地图">
+            <div class="map-stage">
+              <div id="mapChart" class="map-chart"></div>
+              <div id="mapTooltip" class="map-tooltip" role="status"></div>
+            </div>
+          </section>
+
+          <aside class="panel legend-panel">
+            <h3>图例</h3>
+            <div class="legend-gradient" id="mapLegendBar"></div>
+            <div class="legend-labels">
+              <span id="mapLegendMin"></span>
+              <span id="mapLegendMax"></span>
+            </div>
+            <div class="legend-note">
+              <span class="legend-swatch no-data"></span>
+              无数据（浅灰色）
+            </div>
+            <p class="legend-note">数据：人工智能水平.dta（2000—2023）</p>
+          </aside>
+        </div>
+      </section>
+
+      <!-- 对比与排名 -->
+      <section id="view-ranking" class="view">
+        <header class="page-header">
+          <div>
+            <div class="page-kicker">比较分析</div>
+            <h1>城市对比分析</h1>
+            <p>查看城市排行、城市对比，以及单个城市的逐年变化趋势。</p>
+          </div>
+        </header>
+
+        <div class="ranking-grid">
+          <section class="panel ranking-panel">
+            <div class="panel-heading">
+              <h2>城市排行</h2>
+              <span class="hint" id="rankingInfo"></span>
+            </div>
+            <div class="ranking-controls">
+              <div class="field">
+                <label for="rankingYearSelect">年份</label>
+                <select id="rankingYearSelect"></select>
+              </div>
+              <div class="field">
+                <label for="rankingMetricSelect">指标</label>
+                <select id="rankingMetricSelect">
+                  <option value="ai_stock">AI企业存量</option>
+                  <option value="patent_grant">专利授权量</option>
+                  <option value="patent_apply">专利申请量</option>
+                  <option value="patent_invention_grant">发明专利授权量</option>
+                </select>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="ranking-table">
+                <thead>
+                  <tr>
+                    <th>排名</th>
+                    <th>城市</th>
+                    <th id="rankingMetricHeader">指标值</th>
+                    <th>相对水平</th>
+                  </tr>
+                </thead>
+                <tbody id="rankingBody"></tbody>
+              </table>
+            </div>
+            <p class="compare-note">
+              年份范围 2000—2025；AI 数据截至 2023 年，专利数据截至 2025 年。
+            </p>
+          </section>
+
+          <section class="panel compare-panel">
+            <div class="panel-heading">
+              <h2>城市对比</h2>
+              <span class="hint" id="compareYearLabel"></span>
+            </div>
+            <div class="compare-controls">
+              <div class="field">
+                <label for="compareCityA">城市 A</label>
+                <select id="compareCityA"></select>
+              </div>
+              <div class="field">
+                <label for="compareCityB">城市 B</label>
+                <select id="compareCityB"></select>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="compare-table">
+                <thead>
+                  <tr>
+                    <th>指标</th>
+                    <th id="compareHeadA">城市 A</th>
+                    <th id="compareHeadB">城市 B</th>
+                    <th>差值（A-B）</th>
+                  </tr>
+                </thead>
+                <tbody id="compareBody"></tbody>
+              </table>
+            </div>
+            <p class="compare-note">
+              对比使用本页顶部的年份选择；若某城市该年无观测，显示为 <code>null</code>。
+            </p>
+          </section>
+        </div>
+
+        <section class="panel trend-panel">
+          <div class="panel-heading">
+            <h2>城市变化趋势</h2>
+            <span class="hint" id="trendInfo"></span>
+          </div>
+          <div class="trend-controls">
+            <div class="field">
+              <label for="trendProvinceSelect">省份</label>
+              <select id="trendProvinceSelect"></select>
+            </div>
+            <div class="field">
+              <label for="trendCitySelect">城市</label>
+              <select id="trendCitySelect"></select>
+            </div>
+            <div class="field">
+              <label for="trendVariableSelect">变量</label>
+              <select id="trendVariableSelect"></select>
+            </div>
+          </div>
+          <div class="chart-stage">
+            <div id="trendChart" class="trend-chart"></div>
+            <div id="trendTooltip" class="chart-tooltip" role="status"></div>
+          </div>
+          <p id="trendNote" class="compare-note"></p>
+        </section>
+      </section>
+
+      <!-- 报告表格与图表 -->
+      <section id="view-report" class="view">
+        <header class="page-header report-page-header">
+          <div>
+            <div class="page-kicker">报告成果</div>
+            <h1>报告表格与图表</h1>
+            <p>以下为期末报告中的全部表格和图形；点击右侧按钮下载完整报告。</p>
+          </div>
+          <a class="download-btn" id="reportDownload" href="期末报告.docx" download>
+            下载期末报告（Word）
+          </a>
+        </header>
+
+        <section class="panel report-intro">
+          <h2 id="reportTitle"></h2>
+          <p id="reportSubtitle"></p>
+        </section>
+
+        <div id="reportItems"></div>
+      </section>
+    </main>
+  </div>
+
+  <script src="data.js"></script>
+  <script src="map-data.js"></script>
+  <script src="analytics-data.js"></script>
+  <script src="report-data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
